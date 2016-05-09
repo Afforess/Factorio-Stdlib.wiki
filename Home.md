@@ -50,6 +50,7 @@ end)
 
 That code is a bit verbose. Particularly creating the area around the player and damaging the entities is very long. It's easy to miss an `-` or `+` and make a mistake in the math, especially on long lines.
 
+### Improved code
 Using the standard library, we can simplify this a great deal. I'm going to use the position and table modules only, and can short the code greatly.
 
 ```
@@ -72,3 +73,28 @@ The second example has a few new require statements at the top, to give access t
 So, what is the second code doing? `Position.expand_to_area` creates an area (square) with the player position at the center, and the edges of the area 25 blocks away from each side, just like the previous code did. `table.filter` takes an array, and is filtering out any that are not true (in this case, are not valid). `table.each` applies the function to each of the valid enemies, and damages them by 100 HP.
 
 It is easier to understand and read what the code is doing in the second example, and much less error prone. There is no math to get wrong, no verbose iteration.
+
+### Improved improved code
+
+However, we aren't done yet. There are a few final improvements that can be done. The function we wrote for `table.filter` is so common, it is also provided in the stdlib, in `Game.VALID_FILTER`. We can use that instead of rewriting it ourselves.
+
+Also, we can use the Factorio stdlib event handlers. It allows mods to register multiple handlers for a single event (encouraging smaller, easier-to-read handlers) and has built in error handling. Errors in events will trigger a message in game instead of a hard-exit-to-menu.
+
+Here's the final code!
+
+```
+require 'defines'
+require 'stdlib/table'
+require 'stdlib/game'
+require 'stdlib/event/event'
+require 'stdlib/area/position'
+
+Event.register(defines.events.on_player_created, function(event)
+    local player = game.players[event.player_index].character
+    local force = player.force
+    local valid_enemies = table.filter(player.surface.find_entities_filtered(area = Position.expand_to_area(player.position, 25), type = 'unit', force = 'enemy'}), Game.VALID_FILTER)
+    table.each(valid_enemies, function(entity)
+         entity.damage(100, force)
+    end)
+end)
+```
