@@ -51,7 +51,7 @@ end)
 That code is a bit verbose. Particularly creating the area around the player and damaging the entities is very long. It's easy to miss an `-` or `+` and make a mistake in the math, especially on long lines.
 
 ### Improved code
-Using the standard library, we can simplify this a great deal. I'm going to use the position and table modules only, and can short the code greatly.
+Using the standard library, we can simplify this example. I'm going to use the position and table modules only, and we can shorten the code a bit.
 
 ```
 require 'defines'
