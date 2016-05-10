@@ -98,3 +98,73 @@ Event.register(defines.events.on_player_created, function(event)
     end)
 end)
 ```
+
+## Entity Data
+
+One of the other features the stdlib provides is an easy way to get and set mod data on entities. It is possible to do this yourself, using the `global` object to store persistent data, but often very cumbersome.
+
+For example, if we wanted a simple mod that kept track of how far a player has driven any particular car, and printed this to the player after they step out (a nicer mod might provide a gui display, but that is a bit outside of the scope), the code would end up quite complex for this seemingly task:
+
+
+```
+require 'defines'
+
+script.on_event(defines.events.on_player_driving_changed_state, function(event)
+    local player = game.players[event.player_index]
+    if player.driving then
+        local vehicle = player.vehicle
+        -- create and keep track of every car
+        -- global.cars is an array of tables, ex: { vehicle , start_pos, player_idx }
+        if not global.cars then global.cars = {} end
+
+        local data = { vehicle = vehicle, start_pos = player.character.position, player_idx = event.player_index }
+        table.insert(global.cars, data)
+    else
+        if not global.cars then return end
+
+        local found = nil
+        for i, car in pairs(global.cars) do
+            if car.player_idx == event.player_index then
+                 found = car
+                 table.remove(global.cars, i)
+                 break
+            end
+        end
+        if found then
+            local end_pos = player.character.position
+            local dist = math.sqrt((end_pos.x - found.start_pos.x) * (end_pos.x - found.start_pos.x) + (end_pos.y - found.start_pos.y) * (end_pos.y - found.start_pos.y))
+            player.print("Traveled " .. dist .. " blocks from your starting position!") 
+        end
+    end
+end)
+```
+
+There is a lot of complex logic there. Global state has to be tracked, added to when a player enters a vehicle, and removed from when a player exits. The distance traveled from the starting position has to be calculated. Missing variables have to be assigned defaults and edge-cases where a player is in a vehicle before the mod loads have to be handled.
+
+This can be much simpler.
+
+### Stdlib version
+
+```
+require 'defines'
+require 'stdlib/event/event'
+require 'stdlib/entity/entity'
+require 'stdlib/area/position'
+
+Event.on_event(defines.events.on_player_driving_changed_state, function(event)
+    local player = game.players[event.player_index]
+    if player.driving then
+        -- track the driving information on the player entity
+        Entity.set_data(player.character, { vehicle = vehicle, start_pos = player.character.position, player_idx = event.player_index })
+    else
+        local data = Entity.get_data(player.character)
+        if data then
+            player.print("Traveled " .. Position.distance(data.start_pos, player.character.position) .. " blocks from your starting position!")
+            -- clear driving info
+            Entity.set_data(player.character, nil)
+        end
+    end
+end)
+```
+
+The Factorio Standard Library simplifies much of the code here. The ability to set and retrieve data for an entity removes the need for the for loops, and managing global state ourselves. The ability to easily manipulate positions (and therefore calculate the distance) removes all the mathematical hazards. The mod is now about what actions what needs to happen, and not about complex game state manipulation.
