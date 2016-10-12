@@ -98,7 +98,7 @@ end)
 
 One of the other features the stdlib provides is an easy way to get and set mod data on entities. It is possible to do this yourself, using the `global` object to store persistent data, but often very cumbersome.
 
-For example, if we wanted a simple mod that kept track of how far a player has driven any particular car, and printed this to the player after they step out (a nicer mod might provide a gui display, but that is a bit outside of the scope), the code would end up quite complex for this seemingly task:
+For example, if we wanted a simple mod that kept track of how far a player has driven any particular car, and printed this to the player after they step out (a nicer mod might provide a gui display, but that is a bit outside of the scope), the code would end up quite complex for this basic task:
 
 
 ```
