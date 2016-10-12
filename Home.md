@@ -15,7 +15,6 @@ For example, using the logger:
 
 ```
 require 'stdlib/log/logger'
-require 'defines'
 
 LOGGER = Logger.new('example-mod-name')
 
@@ -33,8 +32,6 @@ In factorio, mod log output will be in `%appdata%\factorio\script-output\logs` (
 Often in factorio modding, you have an array of entities and need to apply some action or data to them. For example, if you want to damage or kill biters nearby players when they log in, you might write this code:
 
 ```
-require 'defines'
-
 script.on_event(defines.events.on_player_created, function(event)
     local player = game.players[event.player_index].character
     local position = player.position
@@ -54,7 +51,6 @@ That code is a bit verbose. Particularly creating the area around the player and
 Using the standard library, we can simplify this example. I'm going to use the position and table modules only, and we can shorten the code a bit.
 
 ```
-require 'defines'
 require 'stdlib/table'
 require 'stdlib/area/position'
 
@@ -83,7 +79,6 @@ Also, we can use the Factorio stdlib event handlers. It allows mods to register 
 Here's the final code!
 
 ```
-require 'defines'
 require 'stdlib/table'
 require 'stdlib/game'
 require 'stdlib/event/event'
@@ -107,8 +102,6 @@ For example, if we wanted a simple mod that kept track of how far a player has d
 
 
 ```
-require 'defines'
-
 script.on_event(defines.events.on_player_driving_changed_state, function(event)
     local player = game.players[event.player_index]
     if player.driving then
@@ -146,7 +139,6 @@ This can be much simpler.
 ### Stdlib version
 
 ```
-require 'defines'
 require 'stdlib/event/event'
 require 'stdlib/entity/entity'
 require 'stdlib/area/position'
