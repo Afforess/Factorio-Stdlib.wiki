@@ -14,7 +14,7 @@ The Factorio Standard Library is written to be directly included in Factorio mod
 ## Project Files
 * `stdlib/area` contains position, area, and other geometric utility modules
 * `stdlib/config` contains configuration utilities, useful for mods with complex configurations
-* `stdlib/data` contains factorio prototype tools, useful only in the data.law, data-updates.lua or data-updates-final.lau loading phase of Factorio
+* `stdlib/data` contains factorio prototype tools, useful only in the `data.lua`, `data-updates.lua` or `data-updates-final.lua` loading phase of Factorio
 * `stdlib/entity` contains entity and inventory tools. All objects in factorio (ores, assemblers, biters, and the player) are a type of entity.
 * `stdlib/event` contains the stdlib event manager and time events
 * `stdlib/gui` contains factorio gui tools and events for managing gui elements more easily
