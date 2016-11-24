@@ -6,7 +6,7 @@ The Factorio Standard Library is written to be directly included in Factorio mod
 3. In your `control.lua` or other lua modules, you can import the stdlib classes you need. 
   * To import a stdlib module, use the lua `require` syntax.
   * All stdlib files are in the `stdlib/` directory, and then include the rest of the path to the file.
-  * For example, to include the `Position` stdlib module, the file is in `stdlib/position/position.lua`, so the import would be `require 'stdlib/position/position'` (note the lack of file extension)
+  * For example, to include the `Position` stdlib module, the file is in `stdlib/area/position.lua`, so the import would be `require 'stdlib/area/position'` (note the lack of file extension)
 4. Stdlib modules need only be included once, but duplicate require statements will not cause issues.
 
 # Factorio Stdlib layout
