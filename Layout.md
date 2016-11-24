@@ -1,4 +1,4 @@
-The Factorio Standard Library is written to be directly included in Factorio mods.<sup>[1](#footnotes)</sup>.
+The Factorio Standard Library is written to be directly included in Factorio mods <sup>[1](#footnotes)</sup>.
 
 # Adding Factorio Stdlib to your mod
 1. Download the [latest release](https://github.com/Afforess/Factorio-Stdlib/releases/latest) of the stdlib
