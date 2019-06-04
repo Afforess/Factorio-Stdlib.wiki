@@ -1,19 +1,20 @@
-Welcome to the Factorio Standard Library!
+# Welcome to the Factorio Standard Library
 
-# What is the Factorio Standard Library?
+## What is the Factorio Standard Library
 
 The Factorio Standard Library is a project to bring Factorio modders high-quality, commonly-required utilities and tools that developers have been often copying around, remixing, and rewriting poor quality copies of. Basic tools like logging, math calculations, and position or area manipulation, which involve repeated drudgery and are commonly reproduced in high-quality, documented form in the Factorio Standard Library.
 
-# How do I use the Factorio Standard Library in my mod?
+## How do I use the Factorio Standard Library in my mod
 
-1. Download the [latest release](https://github.com/Afforess/Factorio-Stdlib/releases/latest) of the stdlib
-2. Unpack the archive, and copy the `stdlib/` directory into your base mod directory
-3. In your `control.lua` or other lua classes, you can import the stdlib classes you need. 
+1. Install the Factorio Standard Library  mod from the mod portal [latest release](https://mods.factorio.com/mod/stdlib)
+2. In your `info.json` add `stdlib` as a dependency.
+3. In your `control.lua` or other lua modules, [you can import the stdlib modules you need](https://github.com/Afforess/Factorio-Stdlib/wiki/Layout#adding-factorio-stdlib-to-your-mod).
 
-## Logger example
+### For example, using the logger
+
 For example, using the logger:
 
-```
+```lua
 require 'stdlib/log/logger'
 
 LOGGER = Logger.new('example-mod-name')
@@ -31,7 +32,7 @@ In factorio, mod log output will be in `%appdata%\factorio\script-output\logs` (
 
 Often in factorio modding, you have an array of entities and need to apply some action or data to them. For example, if you want to damage or kill biters nearby players when they log in, you might write this code:
 
-```
+```lua
 script.on_event(defines.events.on_player_created, function(event)
     local player = game.players[event.player_index].character
     local position = player.position
@@ -48,9 +49,10 @@ end)
 That code is a bit verbose. Particularly creating the area around the player and damaging the entities is very long. It's easy to miss an `-` or `+` and make a mistake in the math, especially on long lines.
 
 ### Improved code
+
 Using the standard library, we can simplify this example. I'm going to use the position and table modules only, and we can shorten the code a bit.
 
-```
+```lua
 require 'stdlib/table'
 require 'stdlib/area/position'
 
@@ -78,7 +80,7 @@ Also, we can use the Factorio stdlib event handlers. It allows mods to register 
 
 Here's the final code!
 
-```
+```lua
 require 'stdlib/table'
 require 'stdlib/game'
 require 'stdlib/event/event'
@@ -100,8 +102,7 @@ One of the other features the stdlib provides is an easy way to get and set mod 
 
 For example, if we wanted a simple mod that kept track of how far a player has driven any particular car, and printed this to the player after they step out (a nicer mod might provide a gui display, but that is a bit outside of the scope), the code would end up quite complex for this basic task:
 
-
-```
+```lua
 script.on_event(defines.events.on_player_driving_changed_state, function(event)
     local player = game.players[event.player_index]
     if player.driving then
@@ -126,7 +127,7 @@ script.on_event(defines.events.on_player_driving_changed_state, function(event)
         if found then
             local end_pos = player.character.position
             local dist = math.sqrt((end_pos.x - found.start_pos.x) * (end_pos.x - found.start_pos.x) + (end_pos.y - found.start_pos.y) * (end_pos.y - found.start_pos.y))
-            player.print("Traveled " .. dist .. " blocks from your starting position!") 
+            player.print("Traveled " .. dist .. " blocks from your starting position!")
         end
     end
 end)
@@ -138,7 +139,7 @@ This can be much simpler.
 
 ### Stdlib version
 
-```
+```lua
 require 'stdlib/event/event'
 require 'stdlib/entity/entity'
 require 'stdlib/area/position'
