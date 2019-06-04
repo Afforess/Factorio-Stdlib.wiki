@@ -4,29 +4,38 @@
 
 The Factorio Standard Library is a project to bring Factorio modders high-quality, commonly-required utilities and tools that developers have been often copying around, remixing, and rewriting poor quality copies of. Basic tools like logging, math calculations, and position or area manipulation, which involve repeated drudgery and are commonly reproduced in high-quality, documented form in the Factorio Standard Library.
 
-## How do I use the Factorio Standard Library in my mod
+## Adding Factorio Stdlib to your mod
 
 1. Install the Factorio Standard Library  mod from the mod portal [latest release](https://mods.factorio.com/mod/stdlib)
 2. In your `info.json` add `stdlib` as a dependency.
-3. In your `control.lua` or other lua modules, [you can import the stdlib modules you need](https://github.com/Afforess/Factorio-Stdlib/wiki/Layout#adding-factorio-stdlib-to-your-mod).
+3. In your `control.lua` or other lua modules, you can import the stdlib classes you need.
+    * To import a stdlib module, use the lua `require` syntax.
+    * All stdlib files are in the `__stdlib__/stdlib/` directory, and then include the rest of the path to the file.
+    * For example, to include the `Position` stdlib module, the file is in `stdlib/area/position.lua`, so the import would be `local Position = require('__stdlib__/stdlib/area/position')` (note the lack of file extension)
+4. Stdlib modules need only be included once, but duplicate require statements will not cause issues.
 
 ### For example, using the logger
 
 For example, using the logger:
 
 ```lua
-require 'stdlib/log/logger'
+-- Require the logger module
+local Logger = require('__stdlib__/stdlib/misc/logger'
 
-LOGGER = Logger.new('example-mod-name')
+-- Get an existing Log object or create a new one
+Log = Logger('some-file-name')
 
-script.on_event(defines.events.on_tick, function(event)
-    if event.tick % 600 == 0 then
-        LOGGER.log("An example log message!")
+script.on_event(defines.events.on_built_entity,
+    function(event)
+        -- Add the created entities name to the log
+        Log(event.created_entity.name)
     end
-end)
+)
 ```
 
-In factorio, mod log output will be in `%appdata%\factorio\script-output\logs` (on windows), or `~/.factorio/script-output/logs` (on OSX or Linux).
+In factorio, mod log output will be in `%appdata%\factorio\script-output\YourModName` (on windows), or `~/.factorio/script-output/YourModName` (on OSX or Linux).
+
+By default output is buffered and will only flush everything to the file when a log occurs after the elapsed time (60 seconds)
 
 ## Avoiding iteration, and general stdlib tools
 
@@ -37,7 +46,8 @@ script.on_event(defines.events.on_player_created, function(event)
     local player = game.players[event.player_index].character
     local position = player.position
     local force = player.force
-    local entities = player.surface.find_entities_filtered(area = {{position.x - 25, position.y - 25}, {position.x + 25, position.y + 25}, type = 'unit', force = 'enemy'})
+    local area = {{position.x - 25, position.y - 25}, {position.x + 25, position.y + 25}}
+    local entities = player.surface.find_entities_filtered({area = area, type = 'unit', force = 'enemy'})
     for _, entity in pairs(entities) do
         if entity.valid then
             entity.damage(100, force)
@@ -53,13 +63,14 @@ That code is a bit verbose. Particularly creating the area around the player and
 Using the standard library, we can simplify this example. I'm going to use the position and table modules only, and we can shorten the code a bit.
 
 ```lua
-require 'stdlib/table'
-require 'stdlib/area/position'
+local table = require '__stdlib__/stdlib/utils/table'
+local Position = require '__stdlib__/stdlib/area/position'
 
 script.on_event(defines.events.on_player_created, function(event)
     local player = game.players[event.player_index].character
     local force = player.force
-    local valid_enemies = table.filter(player.surface.find_entities_filtered(area = Position.expand_to_area(player.position, 25), type = 'unit', force = 'enemy'}), function(e) return e.valid end)
+    local area = Position(player.position):expand_to_area(25)
+    local valid_enemies = table.filter(player.surface.find_entities_filtered({area = area, type = 'unit', force = 'enemy'}), function(e) return e.valid end)
     table.each(valid_enemies, function(entity)
          entity.damage(100, force)
     end)
@@ -76,20 +87,21 @@ It is easier to understand and read what the code is doing in the second example
 
 However, we aren't done yet. There are a few final improvements that can be done. The function we wrote for `table.filter` is so common, it is also provided in the stdlib, in `Game.VALID_FILTER`. We can use that instead of rewriting it ourselves.
 
-Also, we can use the Factorio stdlib event handlers. It allows mods to register multiple handlers for a single event (encouraging smaller, easier-to-read handlers) and has built in error handling. Errors in events will trigger a message in game instead of a hard-exit-to-menu.
+Also, we can use the Factorio stdlib event handlers. It allows mods to register multiple handlers for a single event (encouraging smaller, easier-to-read handlers) and has built in error handling. Errors in events can trigger a message in game instead of a hard-exit-to-menu.
 
 Here's the final code!
 
 ```lua
-require 'stdlib/table'
-require 'stdlib/game'
-require 'stdlib/event/event'
-require 'stdlib/area/position'
+local table = require('__stdlib__/stdlib/utils/table')
+local Game = require('__stdlib__/stdlib/game')
+local Event = require('__stdlib__/stdlib/event/event').set_protected_mode(true)
+local Position = require('__stdlib__/stdlib/area/position')
 
 Event.register(defines.events.on_player_created, function(event)
-    local player = game.players[event.player_index].character
+    local player = game.get_player(event.player_index)
     local force = player.force
-    local valid_enemies = table.filter(player.surface.find_entities_filtered(area = Position.expand_to_area(player.position, 25), type = 'unit', force = 'enemy'}), Game.VALID_FILTER)
+    local area = local area = Position(player.position):expand_to_area(25)
+    local valid_enemies = table.filter(player.surface.find_entities_filtered({area = area, type = 'unit', force = 'enemy'}), Game.VALID_FILTER)
     table.each(valid_enemies, function(entity)
          entity.damage(100, force)
     end)
@@ -140,9 +152,9 @@ This can be much simpler.
 ### Stdlib version
 
 ```lua
-require 'stdlib/event/event'
-require 'stdlib/entity/entity'
-require 'stdlib/area/position'
+local Event = require('__stdlib__/stdlib/event/event')
+local Entity = require('__stdlib__/stdlib/entity/entity')
+local Position = require('__stdlib__/stdlib/area/position')
 
 Event.on_event(defines.events.on_player_driving_changed_state, function(event)
     local player = game.players[event.player_index]
